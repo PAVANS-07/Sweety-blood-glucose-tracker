@@ -3,6 +3,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/auth');
 const readingsRoutes = require('./routes/readings');
 const reportsRoutes = require('./routes/reports');
+const doctorRoutes = require('./routes/doctor');
 
 function createApp() {
   const app = express();
@@ -23,6 +24,7 @@ function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/readings', readingsRoutes);
   app.use('/api/reports', reportsRoutes);
+  app.use('/api/doctor', doctorRoutes);
 
   app.use((err, _req, res, _next) => {
     console.error(err);

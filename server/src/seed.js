@@ -77,11 +77,12 @@ async function seed() {
 
   const passwordHash = await bcrypt.hash('password123', 10);
   const userResult = await pool.query(
-    `INSERT INTO users (name, email, password_hash)
-     VALUES ($1, $2, $3)
+    `INSERT INTO users (name, email, password_hash, role)
+     VALUES ($1, $2, $3, 'patient')
      ON CONFLICT (email) DO UPDATE
        SET name = EXCLUDED.name,
-           password_hash = EXCLUDED.password_hash
+           password_hash = EXCLUDED.password_hash,
+           role = 'patient'
      RETURNING id, name, email`,
     ['Demo Patient', 'demo@sweety.app', passwordHash]
   );
@@ -98,7 +99,28 @@ async function seed() {
     );
   }
 
-  console.log(`Seeded ${sampleReadings.length} readings for ${user.email} (${user.name}).`);
+  const doctorResult = await pool.query(
+    `INSERT INTO users (name, email, password_hash, role)
+     VALUES ($1, $2, $3, 'doctor')
+     ON CONFLICT (email) DO UPDATE
+       SET name = EXCLUDED.name,
+           password_hash = EXCLUDED.password_hash,
+           role = 'doctor'
+     RETURNING id, name, email`,
+    ['Dr. Maya Lin', 'doctor@sweety.app', passwordHash]
+  );
+  const doctor = doctorResult.rows[0];
+
+  await pool.query(
+    `INSERT INTO doctor_patients (doctor_id, patient_id)
+     VALUES ($1, $2)
+     ON CONFLICT (doctor_id, patient_id) DO NOTHING`,
+    [doctor.id, user.id]
+  );
+
+  console.log(
+    `Seeded ${sampleReadings.length} readings for ${user.email} (${user.name}) and assigned to ${doctor.email} (${doctor.name}).`
+  );
 }
 
 if (require.main === module) {

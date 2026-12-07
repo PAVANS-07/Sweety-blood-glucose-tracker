@@ -9,7 +9,7 @@ function getJwtSecret() {
 
 function signToken(user) {
   return jwt.sign(
-    { sub: user.id, email: user.email },
+    { sub: user.id, email: user.email, role: user.role || 'patient' },
     getJwtSecret(),
     { expiresIn: '7d' }
   );
@@ -28,15 +28,29 @@ function requireAuth(req, res, next) {
 
   try {
     const payload = jwt.verify(token, getJwtSecret());
-    req.user = { id: Number(payload.sub), email: payload.email };
+    req.user = {
+      id: Number(payload.sub),
+      email: payload.email,
+      role: payload.role || 'patient',
+    };
     return next();
   } catch (err) {
     return res.status(401).json({ message: 'Invalid or expired token.' });
   }
 }
 
+function requireRole(role) {
+  return (req, res, next) => {
+    if (!req.user || req.user.role !== role) {
+      return res.status(403).json({ message: `${role === 'doctor' ? 'Doctor' : 'Patient'} access required.` });
+    }
+    return next();
+  };
+}
+
 module.exports = {
   getJwtSecret,
   signToken,
   requireAuth,
+  requireRole,
 };

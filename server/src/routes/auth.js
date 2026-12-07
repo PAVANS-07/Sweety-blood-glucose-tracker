@@ -12,6 +12,7 @@ router.post('/register', async (req, res, next) => {
     const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
     const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const role = req.body?.role === undefined ? 'patient' : req.body.role;
 
     if (!rawName) {
       return res.status(400).json({ message: 'Please enter your name.' });
@@ -22,14 +23,17 @@ router.post('/register', async (req, res, next) => {
     if (password.length < 8) {
       return res.status(400).json({ message: 'Password must be at least 8 characters.' });
     }
+    if (role !== 'patient' && role !== 'doctor') {
+      return res.status(400).json({ message: 'Role must be patient or doctor.' });
+    }
 
     const passwordHash = await bcrypt.hash(password, 10);
     const pool = getPool();
     const result = await pool.query(
-      `INSERT INTO users (name, email, password_hash)
-       VALUES ($1, $2, $3)
-       RETURNING id, name, email, created_at`,
-      [rawName, rawEmail, passwordHash]
+      `INSERT INTO users (name, email, password_hash, role)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, name, email, role, created_at`,
+      [rawName, rawEmail, passwordHash, role]
     );
 
     const user = result.rows[0];
@@ -54,7 +58,7 @@ router.post('/login', async (req, res, next) => {
 
     const pool = getPool();
     const result = await pool.query(
-      `SELECT id, name, email, password_hash, created_at
+      `SELECT id, name, email, role, password_hash, created_at
        FROM users
        WHERE email = $1`,
       [rawEmail]
@@ -74,6 +78,7 @@ router.post('/login', async (req, res, next) => {
       id: row.id,
       name: row.name,
       email: row.email,
+      role: row.role,
       created_at: row.created_at,
     };
     const token = signToken(user);
@@ -87,7 +92,7 @@ router.get('/me', requireAuth, async (req, res, next) => {
   try {
     const pool = getPool();
     const result = await pool.query(
-      `SELECT id, name, email, created_at
+      `SELECT id, name, email, role, created_at
        FROM users
        WHERE id = $1`,
       [req.user.id]
