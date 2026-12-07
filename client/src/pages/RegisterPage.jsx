@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { ChartIcon, CheckShieldIcon, DropPulseIcon, UsersIcon } from '../components/Icons';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -41,16 +42,58 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-wrapper">
-      <div className="card auth-card">
-        <div style={{ marginBottom: '1.25rem' }}>
-          <div className="brand" style={{ marginBottom: '0.5rem' }}>
-            <span className="brand-mark" aria-hidden="true">
-              S
+    <div className="auth-split">
+      <aside className="auth-hero">
+        <div>
+          <div className="brand" style={{ color: '#fff' }}>
+            <span className="brand-mark" style={{ background: 'rgba(255,255,255,0.18)', boxShadow: 'none' }}>
+              <DropPulseIcon size={20} />
             </span>
-            <span>Sweety</span>
+            <span className="brand-text">
+              <span className="brand-title">Sweety</span>
+              <span className="brand-sub" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                Clinical Glucose Log
+              </span>
+            </span>
           </div>
-          <h1 className="page-title" style={{ fontSize: '1.35rem' }}>
+
+          <h2>Start your personal glucose journal.</h2>
+          <p>
+            Create a patient account to log your daily checks or a doctor account to monitor
+            assigned patients.
+          </p>
+        </div>
+
+        <ul className="auth-feature-list">
+          <li className="auth-feature-item">
+            <span className="auth-feature-icon">
+              <CheckShieldIcon size={15} />
+            </span>
+            <span>Passwords encrypted with bcrypt; every reading is scoped to your account</span>
+          </li>
+          <li className="auth-feature-item">
+            <span className="auth-feature-icon">
+              <ChartIcon size={15} />
+            </span>
+            <span>Automatic averages rounded to 1 decimal across daily &amp; monthly ranges</span>
+          </li>
+          <li className="auth-feature-item">
+            <span className="auth-feature-icon">
+              <UsersIcon size={15} />
+            </span>
+            <span>Doctor accounts can assign patients by email and inspect monthly trends</span>
+          </li>
+        </ul>
+
+        <div className="auth-target-box">
+          <strong>4 structured slots per day:</strong> Morning (fasting), After breakfast, After
+          lunch, and After dinner.
+        </div>
+      </aside>
+
+      <div className="card auth-card">
+        <div style={{ marginBottom: '1.35rem' }}>
+          <h1 className="page-title" style={{ fontSize: '1.45rem' }}>
             Create your account
           </h1>
           <p className="page-subtitle">Your readings stay private to your personal log.</p>

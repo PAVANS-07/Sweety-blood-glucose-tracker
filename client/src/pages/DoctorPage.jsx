@@ -3,6 +3,16 @@ import { api } from '../api/client';
 import ReportView from '../components/ReportView';
 import { formatDisplayDate, getLocalTodayISO } from '../utils/dates';
 
+function getInitials(name) {
+  if (!name) return 'P';
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
+}
+
 export default function DoctorPage() {
   const [patients, setPatients] = useState([]);
   const [selectedPatientId, setSelectedPatientId] = useState(null);
@@ -120,7 +130,7 @@ export default function DoctorPage() {
 
         <div className="inline-picker">
           <label className="form-label" htmlFor="doctor-report-date" style={{ marginBottom: 0 }}>
-            Report date:
+            Report date
           </label>
           <input
             id="doctor-report-date"
@@ -138,31 +148,44 @@ export default function DoctorPage() {
       <div className="grid-2">
         <aside className="stack-lg">
           <section className="card">
-            <h2 className="card-title">Assigned patients</h2>
+            <div className="card-header">
+              <h2 className="card-title">Assigned patients</h2>
+              <span className="badge badge-neutral tabular">{patients.length}</span>
+            </div>
+
             {loadingPatients ? (
               <p className="slot-empty">Loading patients...</p>
             ) : patients.length === 0 ? (
               <p className="slot-empty">No patients assigned yet.</p>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
                 {patients.map((p) => {
                   const active = p.id === selectedPatientId;
                   return (
                     <div
                       key={p.id}
-                      className={`slot-card${active ? ' filled' : ''}`}
-                      style={{
-                        minHeight: 'auto',
-                        cursor: 'pointer',
-                        borderColor: active ? 'var(--primary)' : undefined,
-                      }}
+                      className={`patient-item${active ? ' active' : ''}`}
                       onClick={() => setSelectedPatientId(p.id)}
                     >
                       <div className="slot-header">
-                        <strong>{p.name}</strong>
-                        <span className="badge badge-normal">{p.reading_count} readings</span>
+                        <span className="slot-name-wrap">
+                          <span className="user-avatar" aria-hidden="true">
+                            {getInitials(p.name)}
+                          </span>
+                          <span>
+                            <strong style={{ display: 'block', lineHeight: 1.2 }}>{p.name}</strong>
+                            <span className="range-label">{p.email}</span>
+                          </span>
+                        </span>
+                        <span className="badge badge-normal tabular">{p.reading_count} logs</span>
                       </div>
-                      <div className="range-label">{p.email}</div>
+
+                      <div className="range-label">
+                        {p.latest_reading_date
+                          ? `Last check: ${formatDisplayDate(p.latest_reading_date)}`
+                          : 'No logs yet'}
+                      </div>
+
                       <div className="btn-row">
                         <button
                           type="button"
@@ -243,11 +266,25 @@ export default function DoctorPage() {
           ) : (
             <>
               <div className="card">
-                <h2 className="card-title" style={{ marginBottom: '0.2rem' }}>
-                  {activePatient.name}
-                </h2>
-                <div className="range-label">
-                  {activePatient.email} • Report date: {formatDisplayDate(selectedDate)}
+                <div className="slot-header">
+                  <span className="slot-name-wrap" style={{ gap: '0.75rem' }}>
+                    <span
+                      className="user-avatar"
+                      style={{ width: '40px', height: '40px', fontSize: '0.92rem' }}
+                      aria-hidden="true"
+                    >
+                      {getInitials(activePatient.name)}
+                    </span>
+                    <div>
+                      <h2 className="card-title" style={{ marginBottom: '0.15rem' }}>
+                        {activePatient.name}
+                      </h2>
+                      <div className="range-label">
+                        {activePatient.email} • Report anchored to {formatDisplayDate(selectedDate)}
+                      </div>
+                    </div>
+                  </span>
+                  <span className="badge badge-normal">Assigned Patient</span>
                 </div>
               </div>
               <ReportView

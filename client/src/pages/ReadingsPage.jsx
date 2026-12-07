@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import ReadingForm from '../components/ReadingForm';
+import { SlotIcon } from '../components/Icons';
 import { formatDisplayDate } from '../utils/dates';
 import { getGlucoseStatus } from '../utils/validation';
 
@@ -66,6 +67,10 @@ export default function ReadingsPage() {
             Browse, edit, or remove your recorded blood glucose entries.
           </p>
         </div>
+
+        <span className="progress-pill tabular">
+          {pagination.total} total reading{pagination.total === 1 ? '' : 's'}
+        </span>
       </div>
 
       {error && (
@@ -104,10 +109,17 @@ export default function ReadingsPage() {
                     const status = getGlucoseStatus(r.value);
                     return (
                       <tr key={r.id}>
-                        <td>{formatDisplayDate(r.date)}</td>
-                        <td>{r.slotLabel}</td>
+                        <td className="tabular">{formatDisplayDate(r.date)}</td>
                         <td>
-                          <strong>{r.value}</strong> mg/dl
+                          <span className="slot-name-wrap">
+                            <span className="slot-icon">
+                              <SlotIcon slot={r.slot} size={15} />
+                            </span>
+                            <span>{r.slotLabel}</span>
+                          </span>
+                        </td>
+                        <td className="tabular">
+                          <strong>{r.value}</strong> <span className="range-label">mg/dl</span>
                         </td>
                         <td>
                           <span className={`badge ${status.className}`}>{status.label}</span>
@@ -138,7 +150,7 @@ export default function ReadingsPage() {
             </div>
 
             <div className="pagination-bar">
-              <span className="range-label">
+              <span className="range-label tabular">
                 Page {pagination.page} of {Math.max(1, pagination.totalPages)} • {pagination.total}{' '}
                 total reading{pagination.total === 1 ? '' : 's'}
               </span>
@@ -168,7 +180,9 @@ export default function ReadingsPage() {
       {editingReading && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Edit reading">
           <div className="card modal-card">
-            <h2 className="card-title">Edit reading</h2>
+            <div className="card-header">
+              <h2 className="card-title">Edit reading</h2>
+            </div>
             <ReadingForm
               initialValues={editingReading}
               existingReadings={readings}
