@@ -65,4 +65,20 @@ export const api = {
     if (date) params.set('date', date);
     return request(`/api/reports?${params.toString()}`);
   },
+
+  getDoctorPatients: () => request('/api/doctor/patients'),
+  assignPatient: (email) =>
+    request('/api/doctor/patients', { method: 'POST', body: JSON.stringify({ email }) }),
+  unassignPatient: (patientId) =>
+    request(`/api/doctor/patients/${patientId}`, { method: 'DELETE' }),
+  getPatientReport: (patientId, date) => {
+    const params = new URLSearchParams();
+    if (date) params.set('date', date);
+    return request(`/api/doctor/patients/${patientId}/reports?${params.toString()}`);
+  },
+  getPatientReadings: (patientId, { page = 1, limit = 100, month } = {}) => {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (month) params.set('month', month);
+    return request(`/api/doctor/patients/${patientId}/readings?${params.toString()}`);
+  },
 };

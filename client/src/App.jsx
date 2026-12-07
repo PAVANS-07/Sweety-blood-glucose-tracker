@@ -6,6 +6,7 @@ import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import ReadingsPage from './pages/ReadingsPage';
 import ReportsPage from './pages/ReportsPage';
+import DoctorPage from './pages/DoctorPage';
 
 function ProtectedLayout() {
   const { user, loading } = useAuth();
@@ -35,7 +36,19 @@ function ProtectedLayout() {
 function PublicOnlyRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) return null;
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={user.role === 'doctor' ? '/doctor' : '/'} replace />;
+  return children;
+}
+
+function PatientOnly({ children }) {
+  const { user } = useAuth();
+  if (user?.role === 'doctor') return <Navigate to="/doctor" replace />;
+  return children;
+}
+
+function DoctorOnly({ children }) {
+  const { user } = useAuth();
+  if (user?.role !== 'doctor') return <Navigate to="/" replace />;
   return children;
 }
 
@@ -61,9 +74,38 @@ export default function App() {
             }
           />
           <Route element={<ProtectedLayout />}>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/readings" element={<ReadingsPage />} />
-            <Route path="/reports" element={<ReportsPage />} />
+            <Route
+              path="/"
+              element={
+                <PatientOnly>
+                  <DashboardPage />
+                </PatientOnly>
+              }
+            />
+            <Route
+              path="/readings"
+              element={
+                <PatientOnly>
+                  <ReadingsPage />
+                </PatientOnly>
+              }
+            />
+            <Route
+              path="/reports"
+              element={
+                <PatientOnly>
+                  <ReportsPage />
+                </PatientOnly>
+              }
+            />
+            <Route
+              path="/doctor"
+              element={
+                <DoctorOnly>
+                  <DoctorPage />
+                </DoctorOnly>
+              }
+            />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

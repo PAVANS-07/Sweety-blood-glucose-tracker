@@ -8,6 +8,7 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [role, setRole] = useState('patient');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,8 +31,8 @@ export default function RegisterPage() {
 
     setSubmitting(true);
     try {
-      await register({ name, email, password });
-      navigate('/');
+      await register({ name, email, password, role });
+      navigate(role === 'doctor' ? '/doctor' : '/');
     } catch (err) {
       setError(err.message || 'Could not create account.');
     } finally {
@@ -105,6 +106,21 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
             />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="register-role">
+              Account type
+            </label>
+            <select
+              id="register-role"
+              className="form-select"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+            >
+              <option value="patient">Patient</option>
+              <option value="doctor">Doctor</option>
+            </select>
           </div>
 
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>

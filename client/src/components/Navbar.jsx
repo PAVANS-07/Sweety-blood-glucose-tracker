@@ -21,18 +21,27 @@ export default function Navbar() {
         </NavLink>
 
         <nav className="nav-links" aria-label="Main navigation">
-          <NavLink to="/" end className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            Dashboard
-          </NavLink>
-          <NavLink to="/readings" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            Readings
-          </NavLink>
-          <NavLink to="/reports" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            Reports
-          </NavLink>
+          {user?.role === 'doctor' ? (
+            <NavLink to="/doctor" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+              Patients
+            </NavLink>
+          ) : (
+            <>
+              <NavLink to="/" end className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                Dashboard
+              </NavLink>
+              <NavLink to="/readings" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                Readings
+              </NavLink>
+              <NavLink to="/reports" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                Reports
+              </NavLink>
+            </>
+          )}
         </nav>
 
         <div className="nav-user">
+          {user?.role === 'doctor' && <span className="badge badge-normal">Doctor</span>}
           <span>{user?.name}</span>
           <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
             Sign out
